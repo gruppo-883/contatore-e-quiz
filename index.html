@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contatore Sprechi & Quiz Generale - Rifiuti e Agenda 2030</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 55%, #fefce8 100%);
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 20px;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .search-row input[type="text"] {
+      flex: 1 1 240px;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .search-row input[type="number"] {
+      width: 95px;
+      padding: 12px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .search-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .examples-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .examples-bar span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .chip:hover {
+      background: #ccfbf1;
+      border-color: var(--primary);
+    }
+
+    .result-box {
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .stat-tile {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-tile strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+    }
+
+    .stat-tile small {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Quiz generale */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .q-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .q-example {
+      background: #fef3c7;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .opt-btn.ok {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .opt-btn.no {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .quiz-footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>⚖️ Contatore di Sprechi & Quiz Generale</h1>
+      <p>Scrivi un oggetto per stimare lo spreco e metti alla prova le tue conoscenze con esempi pratici</p>
+    </header>
+
+    <div class="grid-main">
+      <!-- CONTATORE SPRECHI IN BASE ALL'OGGETTO -->
+      <section class="card">
+        <h2>🔍 Quanto spreco c'è per questo oggetto?</h2>
+        <p>Scrivi il nome di un oggetto (oppure scegli un esempio) e indica la quantità per vedere una stima indicativa di peso, persistenza o impatto e come gestirlo.</p>
+
+        <div class="search-row">
+          <input type="text" id="item-input" placeholder="Es. bottiglia di plastica, scontrino, buccia di banana, barattolo di vetro..." />
+          <input type="number" id="qty-input" min="1" max="10000" value="1" aria-label="Quantità" />
+          <button type="button" class="btn" id="calc-btn">Calcola spreco</button>
+        </div>
+
+        <div class="examples-bar">
+          <span>Esempi rapidi:</span>
+          <button type="button" class="chip" data-sample="bottiglia di plastica">Bottiglia PET</button>
+          <button type="button" class="chip" data-sample="scontrino">Scontrino</button>
+          <button type="button" class="chip" data-sample="scatola di cartone">Scatola cartone</button>
+          <button type="button" class="chip" data-sample="buccia di banana">Buccia banana</button>
+          <button type="button" class="chip" data-sample="barattolo di vetro">Barattolo vetro</button>
+          <button type="button" class="chip" data-sample="cannuccia o posata usa e getta">Usa e getta</button>
+        </div>
+
+        <div class="result-box" id="result-box"></div>
+      </section>
+
+      <!-- QUIZ GENERALE CON ESEMPI -->
+      <section class="card">
+        <h2>🧠 Quiz Generale con Esempi</h2>
+        <div class="quiz-meta">
+          <span id="q-counter">Domanda 1 di 8</span>
+          <span id="q-score">Punteggio: 0</span>
+        </div>
+        <div id="quiz-container"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const wasteDatabase = [
+        {
+          keywords: ["bottiglia", "pet", "acqua", "bibita"],
+          label: "Bottiglia in plastica (PET)",
+          category: "Plastica — Codice 1 (PET)",
+          gramsEach: 15,
+          persistence: "Centinaia di anni se dispersa nell'ambiente",
+          circularity: "Riciclabile (se conferita correttamente)",
+          advice: "Svuotala, schiacciala per ridurre il volume e conferiscila nella raccolta della plastica; meglio ancora preferire una borraccia riutilizzabile."
+        },
+        {
+          keywords: ["scontrino", "ricevuta", "carta termica"],
+          label: "Scontrino su carta termica",
+          category: "Non riciclabile nella carta standard",
+          gramsEach: 2,
+          persistence: "Degradazione rapida, ma non idoneo al riciclo cartario",
+          circularity: "Spesso nell'indifferenziato (verifica regole locali)",
+          advice: "Molti scontrini usano carta termica trattata chimicamente: in genere non vanno nel bidone della carta. Chiedi dove possibile lo scontrino digitale."
+        },
+        {
+          keywords: ["scatola", "cartone", "pacco", "imballaggio", "cartoncino"],
+          label: "Scatola in cartone / cartoncino",
+          category: "Carta / Cartone — PAP 20 / PAP 21",
+          gramsEach: 90,
+          persistence: "Pochi mesi in ambiente umido",
+          circularity: "Riciclabile (fibre riutilizzabili più volte)",
+          advice: "Rimuovi scotch, nastri o buste interne se richiesto dal comune, appiattisci la scatola e mettila nella carta."
+        },
+        {
+          keywords: ["banana", "mela", "buccia", "avanzi", "cibo", "caffè", "umido", "organico"],
+          label: "Scarto alimentare / organico",
+          category: "Umido / Rifiuto organico",
+          gramsEach: 80,
+          persistence: "Poche settimane o mesi",
+          circularity: "Compostabile -> compost e biogas",
+          advice: "Se finisce nell'indifferenziato perde il potenziale di diventare compost; conferiscilo nell'umido con sacchetto compostabile o in compostiera."
+        },
+        {
+          keywords: ["vetro", "barattolo", "vasetto", "bottiglia vetro", "marmellata"],
+          label: "Contenitore in vetro",
+          category: "Vetro — GL 70 / GL 71 / GL 72",
+          gramsEach: 220,
+          persistence: "Molto lunga se non riciclato",
+          circularity: "Riciclabile all'infinito senza perdita di qualità",
+          advice: "Svuotalo bene e conferiscilo nella raccolta del vetro; non inserire ceramica o porcellana."
+        },
+        {
+          keywords: ["cannuccia", "posata", "piatto", "bicchiere", "usa e getta", "polistirolo"],
+          label: "Oggetto monouso / polistirolo",
+          category: "Plastica monouso / PS (Codice 6)",
+          gramsEach: 8,
+          persistence: "Molto elevata se disperso, con rischio frammentazione",
+          circularity: "Dipende dal materiale e dalle regole locali",
+          advice: "L'impatto maggiore nasce dall'uso singolo: sostituire i monouso con stoviglie riutilizzabili riduce lo spreco all'origine."
+        }
+      ];
+
+      function estimateWaste(rawText, rawQty) {
+        const clean = (rawText || "").trim().toLowerCase();
+        const qty = Math.max(1, Math.min(10000, Math.floor(Number(rawQty) || 1)));
+
+        if (!clean) {
+          return {
+            title: "Nessun oggetto inserito",
+            badge: "Suggerimento",
+            totalGrams: 0,
+            persistence: "—",
+            circularity: "—",
+            explanation: "Scrivi un oggetto nel campo qui sopra (per esempio «bottiglia di plastica», «scontrino» o «scatola di cartone») oppure clicca su uno degli esempi rapidi."
+          };
+        }
+
+        const matched = wasteDatabase.find(function (entry) {
+          return entry.keywords.some(function (kw) {
+            return clean.includes(kw);
+          });
+        });
+
+        if (matched) {
+          return {
+            title: matched.label + " (x" + qty + ")",
+            badge: matched.category,
+            totalGrams: matched.gramsEach * qty,
+            persistence: matched.persistence,
+            circularity: matched.circularity,
+            explanation: matched.advice
+          };
+        }
+
+        // Stima generica per oggetti non presenti nel dizionario base
+        const fallbackGrams = 35 * qty;
+        return {
+          title: "Oggetto: «" + rawText.trim() + "» (x" + qty + ")",
+          badge: "Stima generale indicativa",
+          totalGrams: fallbackGrams,
+          persistence: "Dipende dal materiale (organico in settimane/mesi; plastiche/materiali sintetici molto più a lungo)",
+          circularity: "Controlla l'etichetta ambientale e le regole del tuo comune",
+          explanation: "Non ho una scheda dedicata per «" + rawText.trim() + "», ma la stima indicativa è di ~" + fallbackGrams + " g totali. Controlla il materiale principale sull'etichetta per capire se va in carta, plastica, vetro, umido o indifferenziato."
+        };
+      }
+
+      function renderWasteResult() {
+        const text = document.getElementById("item-input").value;
+        const qty = document.getElementById("qty-input").value;
+        const box = document.getElementById("result-box");
+        const res = estimateWaste(text, qty);
+
+        if (res.totalGrams === 0) {
+          box.innerHTML =
+            '<div class="result-top"><strong>' + res.title + '</strong><span class="badge">' + res.badge + '</span></div>' +
+            '<p>' + res.explanation + '</p>';
+          return;
+        }
+
+        const kgText = res.totalGrams >= 1000
+          ? (res.totalGrams / 1000).toFixed(2) + " kg"
+          : res.totalGrams + " g";
+
+        box.innerHTML =
+          '<div class="result-top">' +
+            '<strong>' + res.title + '</strong>' +
+            '<span class="badge">' + res.badge + '</span>' +
+          '</div>' +
+          '<div class="stats-row">' +
+            '<div class="stat-tile"><strong>' + kgText + '</strong><small>Peso indicativo stimato</small></div>' +
+            '<div class="stat-tile"><strong>' + res.circularity + '</strong><small>Possibilità di recupero</small></div>' +
+            '<div class="stat-tile"><strong>' + res.persistence + '</strong><small>Tempo di persistenza</small></div>' +
+          '</div>' +
+          '<p>' + res.explanation + '</p>' +
+          '<p class="note">Nota: i valori di peso e tempi sono stime divulgative indicative e possono variare in base al peso reale dell\'oggetto e al regolamento comunale di raccolta.</p>';
+      }
+
+      // Quiz generale con esempi
+      const questions = [
+        {
+          q: "Quale scelta riduce di più lo spreco alla fonte?",
+          example: "Esempio: portare ogni giorno a scuola una borraccia riutilizzabile invece di comprare bottiglie usa e getta.",
+          options: [
+            "Ridurre o riutilizzare prima di dover riciclare",
+            "Buttarsi direttamente sull'indifferenziato",
+            "Aumentare gli imballaggi"
+          ],
+          correct: 0,
+          why: "Ridurre e riutilizzare evitano che il rifiuto si formi in partenza; il riciclo interviene dopo."
+        },
+        {
+          q: "Dove va conferita una scatola in cartone ondulato (PAP 20)?",
+          example: "Esempio: una scatola di spedizione vuota per libri o scarpe.",
+          options: [
+            "Nella raccolta della carta, appiattita",
+            "Nell'umido organico",
+            "Nel vetro"
+          ],
+          correct: 0,
+          why: "Il cartone (PAP 20) fa parte dei materiali cellulosici riciclabili nella carta, meglio se schiacciato per occupare meno spazio."
+        },
+        {
+          q: "Quale di questi materiali può essere riciclato all'infinito senza perdere qualità?",
+          example: "Esempio: una bottiglia o un vasetto in vetro raccolto in modo differenziato.",
+          options: [
+            "Il vetro",
+            "Lo scontrino termico",
+            "La buccia di banana"
+          ],
+          correct: 0,
+          why: "Il vetro può essere rifuso e riciclato ripetutamente mantenendo le proprie caratteristiche."
+        },
+        {
+          q: "A cosa serve la raccolta differenziata dell'umido organico?",
+          example: "Esempio: bucce di frutta, fondi di caffè e scarti di cucina.",
+          options: [
+            "A produrre compost e/o biogas invece di mandare scarti in discarica",
+            "A creare lastre di vetro",
+            "A produrre benzina da plastica"
+          ],
+          correct: 0,
+          why: "Gli scarti organici ben separati possono trasformarsi in compost utile per il suolo e contribuire alla produzione di biogas."
+        },
+        {
+          q: "Con quale Obiettivo dell'Agenda 2030 si lega maggiormente il 'consumo e produzione responsabili'?",
+          example: "Esempio: scegliere prodotti duraturi e ridurre gli sprechi di risorse e rifiuti.",
+          options: [
+            "Obiettivo 12",
+            "Obiettivo 2",
+            "Obiettivo 5"
+          ],
+          correct: 0,
+          why: "L'Obiettivo 12 dell'Agenda 2030 riguarda proprio 'Consumo e produzione responsabili'."
+        },
+        {
+          q: "Quale Obiettivo dell'Agenda 2030 promuove l'istruzione di qualità e l'educazione allo sviluppo sostenibile?",
+          example: "Esempio: imparare a scuola come funzionano riciclo e tutela ambientale.",
+          options: [
+            "Obiettivo 4",
+            "Obiettivo 11",
+            "Obiettivo 17"
+          ],
+          correct: 0,
+          why: "L'Obiettivo 4 dell'Agenda 2030 è dedicato all'istruzione di qualità, inclusa l'educazione allo sviluppo sostenibile."
+        },
+        {
+          q: "Quale Obiettivo dell'Agenda 2030 riguarda le 'Città e comunità sostenibili'?",
+          example: "Esempio: migliorare la raccolta urbana dei rifiuti e gli spazi verdi in città.",
+          options: [
+            "Obiettivo 11",
+            "Obiettivo 4",
+            "Obiettivo 12"
+          ],
+          correct: 0,
+          why: "L'Obiettivo 11 dell'Agenda 2030 riguarda città e comunità inclusive, sicure, resilienti e sostenibili."
+        },
+        {
+          q: "Quale Obiettivo dell'Agenda 2030 mette al centro le partnership e la collaborazione tra soggetti?",
+          example: "Esempio: scuole, comuni, cittadini e imprese che collaborano per ridurre i rifiuti.",
+          options: [
+            "Obiettivo 17",
+            "Obiettivo 4",
+            "Obiettivo 12"
+          ],
+          correct: 0,
+          why: "L'Obiettivo 17 dell'Agenda 2030 promuove le partnership e la cooperazione per raggiungere gli obiettivi di sviluppo sostenibile."
+        }
+      ];
+
+      let qIndex = 0;
+      let score = 0;
+      let answered = false;
+
+      function renderQuiz() {
+        const container = document.getElementById("quiz-container");
+        const counter = document.getElementById("q-counter");
+        const scoreEl = document.getElementById("q-score");
+
+        scoreEl.textContent = "Punteggio: " + score;
+
+        if (qIndex >= questions.length) {
+          counter.textContent = "Completato";
+          container.innerHTML =
+            '<p class="q-title">Hai completato il quiz: ' + score + " su " + questions.length + " risposte corrette.</p>" +
+            '<button type="button" class="btn" id="restart-btn">Ricomincia il quiz</button>';
+          return;
+        }
+
+        answered = false;
+        const item = questions[qIndex];
+        counter.textContent = "Domanda " + (qIndex + 1) + " di " + questions.length;
+
+        container.innerHTML =
+          '<div class="q-title">' + item.q + '</div>' +
+          '<div class="q-example">' + item.example + '</div>' +
+          '<div class="options">' +
+            item.options.map(function (opt, idx) {
+              return '<button type="button" class="opt-btn" data-idx="' + idx + '">' + opt + "</button>";
+            }).join("") +
+          '</div>' +
+          '<div class="feedback" id="q-feedback"></div>' +
+          '<div class="quiz-footer">' +
+            '<span></span>' +
+            '<button type="button" class="btn" id="next-q-btn" style="display:none;">Prossima domanda</button>' +
+          '</div>';
+      }
+
+      document.getElementById("calc-btn").addEventListener("click", renderWasteResult);
+      document.getElementById("item-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") renderWasteResult();
+      });
+      document.getElementById("qty-input").addEventListener("change", renderWasteResult);
+
+      document.querySelectorAll(".chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          document.getElementById("item-input").value = chip.getAttribute("data-sample");
+          renderWasteResult();
+        });
+      });
+
+      document.getElementById("quiz-container").addEventListener("click", function (e) {
+        const opt = e.target.closest(".opt-btn");
+        if (opt && !answered) {
+          answered = true;
+          const chosen = Number(opt.getAttribute("data-idx"));
+          const item = questions[qIndex];
+          const allOpts = document.querySelectorAll(".opt-btn");
+          allOpts.forEach(function (b) { b.disabled = true; });
+
+          const fb = document.getElementById("q-feedback");
+          if (chosen === item.correct) {
+            opt.classList.add("ok");
+            score++;
+            fb.textContent = "Corretto. " + item.why;
+          } else {
+            opt.classList.add("no");
+            if (allOpts[item.correct]) allOpts[item.correct].classList.add("ok");
+            fb.textContent = "Non esattamente. " + item.why;
+          }
+          fb.style.display = "block";
+          document.getElementById("q-score").textContent = "Punteggio: " + score;
+          document.getElementById("next-q-btn").style.display = "inline-block";
+          return;
+        }
+
+        if (e.target.closest("#next-q-btn")) {
+          qIndex++;
+          renderQuiz();
+          return;
+        }
+
+        if (e.target.closest("#restart-btn")) {
+          qIndex = 0;
+          score = 0;
+          renderQuiz();
+        }
+      });
+
+      renderWasteResult();
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
